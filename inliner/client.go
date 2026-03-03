@@ -151,6 +151,14 @@ type SearchOptions struct {
 	NextCursor string
 }
 
+type MetadataUpdateOptions struct {
+	Title          *string                `json:"title,omitempty"`
+	Description    *string                `json:"description,omitempty"`
+	AltText        *string                `json:"altText,omitempty"`
+	Caption        *string                `json:"caption,omitempty"`
+	CustomMetadata map[string]interface{} `json:"customMetadata,omitempty"`
+}
+
 type Project struct {
 	Project     string `json:"project"`
 	DisplayName string `json:"displayName"`
@@ -457,6 +465,15 @@ func (c *Client) RemoveTags(contentIDs []string, tags []string) error {
 func (c *Client) ReplaceTags(contentIDs []string, tags []string) error {
 	body, _ := json.Marshal(map[string]interface{}{"contentIds": contentIDs, "tags": tags})
 	_, err := c.doRequest("POST", "content/tags/replace", bytes.NewBuffer(body), "")
+	return err
+}
+
+func (c *Client) UpdateMetadata(contentIDs []string, metadata MetadataUpdateOptions) error {
+	body, _ := json.Marshal(map[string]interface{}{
+		"contentIds": contentIDs,
+		"metadata":   metadata,
+	})
+	_, err := c.doRequest("POST", "content/metadata", bytes.NewBuffer(body), "")
 	return err
 }
 
